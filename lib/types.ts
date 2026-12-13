@@ -75,4 +75,5 @@ export type Character = {
   name: string;
   image_url: string | null;
   is_active: boolean;
+  tier: string;
 };

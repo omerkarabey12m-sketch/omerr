@@ -546,3 +546,16 @@ alter publication supabase_realtime add table public.rounds;
 alter publication supabase_realtime add table public.round_players;
 alter publication supabase_realtime add table public.purchases;
 alter publication supabase_realtime add table public.guesses;
+
+-- ============================================================================
+-- MIGRATION: Tek oyunculu "20 TL Oyunu" ekranı için seviye (tier) alanı.
+-- Daha önce schema.sql çalıştırılmış bir projede SADECE bu bloğu
+-- Supabase SQL Editor'da ayrıca çalıştır.
+-- ============================================================================
+alter table public.characters add column if not exists tier text not null default 'C';
+
+-- Tek oyunculu ekranda ipuçları fiyat/satın alma olmadan serbestçe gösterilir;
+-- aktif bir karaktere ait ipucu herkese (anon dahil) okunabilir olsun.
+create policy "ipucu okuma aktif karakter" on public.hints for select using (
+  exists (select 1 from public.characters c where c.id = hints.character_id and c.is_active = true)
+);

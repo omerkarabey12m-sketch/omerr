@@ -17,6 +17,9 @@ export default function AdminPanelPage() {
   const [characters, setCharacters] = useState<Character[]>([]);
   const [newCharName, setNewCharName] = useState("");
   const [newCharImage, setNewCharImage] = useState("");
+  const [newCharTier, setNewCharTier] = useState("C");
+
+  const TIERS = ["S+", "S", "S-", "A+", "A", "A-", "B", "C", "D", "F"];
 
   const [selectedCharacter, setSelectedCharacter] = useState<string | null>(null);
   const [hints, setHints] = useState<Hint[]>([]);
@@ -99,10 +102,12 @@ export default function AdminPanelPage() {
       category_id: selectedCategory,
       name: newCharName.trim(),
       image_url: newCharImage.trim() || null,
+      tier: newCharTier,
     });
     if (error) return setError(error.message);
     setNewCharName("");
     setNewCharImage("");
+    setNewCharTier("C");
     loadCharacters(selectedCategory);
   }
 
@@ -233,6 +238,17 @@ export default function AdminPanelPage() {
                   value={newCharImage}
                   onChange={(e) => setNewCharImage(e.target.value)}
                 />
+                <select
+                  className="m3-input w-full px-3 py-2 text-sm"
+                  value={newCharTier}
+                  onChange={(e) => setNewCharTier(e.target.value)}
+                >
+                  {TIERS.map((t) => (
+                    <option key={t} value={t}>
+                      Seviye: {t}
+                    </option>
+                  ))}
+                </select>
                 <button onClick={addCharacter} className="m3-btn-primary w-full py-2 text-sm">
                   Karakter Ekle
                 </button>
@@ -247,7 +263,7 @@ export default function AdminPanelPage() {
                           : "bg-[var(--m3-surface-container)] border-[var(--m3-outline-variant)]"
                       }`}
                     >
-                      <span>{c.name}</span>
+                      <span>{c.name} <span className="opacity-60">({c.tier})</span></span>
                       <div className="flex items-center gap-2">
                         <button
                           onClick={(e) => {
