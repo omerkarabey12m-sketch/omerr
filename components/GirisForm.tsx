@@ -53,7 +53,7 @@ export default function GirisForm() {
       if (error) throw error;
       router.push(`/oda/${code.trim()}`);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Katılım başarısız");
+      setError(e instanceof Error ? e.message : (e as { message?: string })?.message ?? "Katılım başarısız");
     } finally {
       setLoading(false);
     }

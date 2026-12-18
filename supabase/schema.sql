@@ -235,6 +235,14 @@ begin
   if v_room.id is null then
     raise exception 'Oda bulunamadı';
   end if;
+
+  -- zaten bu odadaysa (sayfa yenileme, sekme kapatıp açma vb.) tekrar sokmaya çalış, hata verme
+  if exists (select 1 from public.players where room_id = v_room.id and auth_uid = auth.uid()) then
+    update public.players set nickname = p_nickname
+    where room_id = v_room.id and auth_uid = auth.uid() and nickname <> p_nickname;
+    return v_room;
+  end if;
+
   if v_room.status <> 'lobby' then
     raise exception 'Oyun zaten başladı';
   end if;
